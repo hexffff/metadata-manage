@@ -1,0 +1,13 @@
+com.hxf.lib.db.dialect.bdb.BDBDDLDialect
+com.hxf.lib.db.dialect.db2.DB2DDLDialect
+com.hxf.lib.db.dialect.mysql.MySQLDDLDialect
+com.hxf.lib.db.dialect.oracle.OracleDDLDialect
+com.hxf.lib.db.dialect.postgresql.PostgreSQLDDLDialect
+com.hxf.lib.db.dialect.sqlite.SQLiteDDLDialect
+com.hxf.lib.db.dialect.sqlserver.SQLServerDDLDialect
+com.hxf.lib.db.dialect.sybase.SybaseDDLDialect
+com.hxf.lib.db.dialect.teradata.TeradataDDLDialect
+com.hxf.lib.db.dialect.gbase.GBaseDDLDialect
+com.hxf.lib.db.dialect.gauss.GaussDDLDialect
+com.hxf.lib.db.dialect.hbase.HBaseDDLDialect
+com.hxf.lib.db.dialect.dm.DMDDLDialect

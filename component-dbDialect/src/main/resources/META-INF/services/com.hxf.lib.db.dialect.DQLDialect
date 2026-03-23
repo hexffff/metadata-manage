@@ -1,0 +1,17 @@
+com.hxf.lib.db.dialect.bdb.BDBDQLDialect
+com.hxf.lib.db.dialect.db2.DB2DQLDialect
+com.hxf.lib.db.dialect.mysql.MySQLDQLDialect
+com.hxf.lib.db.dialect.oracle.OracleDQLDialect
+com.hxf.lib.db.dialect.oracle.Oracle8iDQLDialect
+com.hxf.lib.db.dialect.oracle.Oracle9iDQLDialect
+com.hxf.lib.db.dialect.oracle.Oracle10gDQLDialect
+com.hxf.lib.db.dialect.postgresql.PostgreSQLDQLDialect
+com.hxf.lib.db.dialect.sqlite.SQLiteDQLDialect
+com.hxf.lib.db.dialect.sqlserver.SQLServerDQLDialect
+com.hxf.lib.db.dialect.sybase.SybaseDQLDialect
+com.hxf.lib.db.dialect.teradata.TeradataDQLDialect
+com.hxf.lib.db.dialect.hive.HiveDQLDialect
+com.hxf.lib.db.dialect.gbase.GBaseDQLDialect
+com.hxf.lib.db.dialect.gauss.GaussDQLDialect
+com.hxf.lib.db.dialect.hbase.HBaseDQLDialect
+com.hxf.lib.db.dialect.dm.DMDQLDialect

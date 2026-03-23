@@ -1,0 +1,340 @@
+package dialect.sqlite;
+
+import java.sql.*;
+
+/*
+ */
+public class SQLiteInfo extends SQLiteTest {
+
+    public void testTypeInfo() {
+        try {
+            DatabaseMetaData medaData = connection.getMetaData();
+            ResultSet results = medaData.getTypeInfo();
+            while (results.next()) {
+                final String typeName = results.getString("TYPE_NAME");
+                final int jdbcType = results.getInt("DATA_TYPE");
+
+                System.out.println("code=" + jdbcType + " name=" + typeName);
+            }
+            results.close();
+            test();
+        } catch (SQLException ex) {
+//            Logger.getLogger(SQLServerInfo.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    public void test() {
+        Statement statement = null;
+        ResultSet rs = null;
+        CallableStatement call = null;
+        try {
+            System.out.println("xxxxxxxxxxxxxxx DatabaseMetaData xxxxxxxxxxxxxxxx");
+            DatabaseMetaData metaData = connection.getMetaData();
+            System.out.println(connection.isReadOnly());
+            System.out.println(connection.getAutoCommit());
+            System.out.println("isReadOnly? : " + metaData.isReadOnly());
+            System.out.println("URL : " + metaData.getURL());
+            System.out.println("UserName : " + metaData.getUserName());
+            System.out.println("DriverName : " + metaData.getDriverName());
+            System.out.println("DriverVersion : " + metaData.getDriverVersion());
+            System.out.println("MajorVersion : " + metaData.getDriverMajorVersion());
+            System.out.println("DriverMinorVersion : " + metaData.getDriverMinorVersion());
+            System.out.println("DatabaseProductName : " + metaData.getDatabaseProductName());
+            System.out.println("DatabaseProductVersion : " + metaData.getDatabaseProductVersion());
+            System.out.println("DatabaseMajorVersion : " + metaData.getDatabaseMajorVersion());
+            System.out.println("DatabaseMinorVersion : " + metaData.getDatabaseMinorVersion());
+            System.out.println("supportsANSI92EntryLevelSQL? : " + metaData.supportsANSI92EntryLevelSQL());
+            System.out.println("supportsANSI92IntermediateSQL? : " + metaData.supportsANSI92IntermediateSQL());
+            System.out.println("supportsANSI92FullSQL? : " + metaData.supportsANSI92FullSQL());
+            System.out.println("supportsCoreSQLGrammar? : " + metaData.supportsCoreSQLGrammar());
+            System.out.println("supportsAlterTableWithAddColumn? : " + metaData.supportsAlterTableWithAddColumn());
+            System.out.println("supportsSchemasInProcedureCalls? : " + metaData.supportsSchemasInProcedureCalls());
+
+            System.out.println("Keywords : \n" + metaData.getSQLKeywords());
+            System.out.println("NumericFunctions : \n" + metaData.getNumericFunctions());
+            System.out.println("StringFunctions : \n" + metaData.getStringFunctions());
+            System.out.println("SystemFunctions : \n" + metaData.getSystemFunctions());
+            System.out.println("TimeDateFunctions : \n" + metaData.getTimeDateFunctions());
+            System.out.println("SearchStringEscape : " + metaData.getSearchStringEscape());
+            System.out.println("ExtraNameCharacters : " + metaData.getExtraNameCharacters());
+            System.out.println("CatalogTerm : " + metaData.getCatalogTerm());
+            System.out.println("SchemaTerm : " + metaData.getSchemaTerm());
+
+
+            System.out.println("xxxxxxxxxxxxxx executeQuery xxxxxxxxxxxxxxxxx");
+            statement = connection.createStatement();
+            statement.setMaxFieldSize(32);
+            statement.setMaxRows(4);
+            statement.setQueryTimeout(10);
+            statement.executeUpdate("create table if not exists person (id integer, name varchar(64))");
+            statement.executeUpdate("insert into person values(1, 'yedong1')");
+            statement.executeUpdate("insert into person values(2, 'yedong2')");
+            rs = statement.executeQuery("select * from person");
+            while (rs.next()) {
+                System.out.print(rs.getString(1) + ", ");
+                System.out.print(rs.getString(2) + "\n");
+            }
+            rs.close();
+
+            try {
+                statement.executeUpdate("drop table T_TEST");
+            } catch (Exception e) {
+            } finally {
+            }
+            String createTable = "CREATE TABLE if not exists T_TEST(     "
+                    + "    a VARCHAR(10),     "
+                    + "    b NVARCHAR(15),    "
+                    + "    c TEXT,     "
+                    + "    d INTEGER,    "
+                    + "    e FLOAT,    "
+                    + "    f BOOLEAN,     "
+                    + "    g CLOB,     "
+                    + "    h BLOB,     "
+                    + "    i TIMESTAMP,    "
+                    + "    j NUMERIC(10,5),     "
+                    + "    k VARYING CHARACTER (24),     "
+                    + "    l NATIONAL VARYING CHARACTER(16),    "
+                    + "    m none  "
+                    + ")";
+            statement.executeUpdate(createTable);
+
+            statement.executeUpdate("insert into T_TEST values('a-column', 'b-column', 'c-text', 1111, 1111.1111, 1<2, 'g-clob', x'1234', datetime('2013-04-11 14:12:13'), 3.1415926, 'k-varying char', 'l-national varying char',null)");
+            rs = statement.executeQuery("select * from T_TEST");
+            while (rs.next()) {
+                System.out.print(rs.getString("a") + ", ");
+                System.out.print(rs.getString("b") + ", ");
+                System.out.print(rs.getString("c") + ", ");
+                System.out.print(rs.getInt("d") + ", ");
+                System.out.print(rs.getFloat("e") + ", ");
+                System.out.print(rs.getBoolean("f") + ", ");
+                System.out.print(rs.getString("g") + ", ");
+                System.out.print(rs.getBytes("h") + ", ");
+                System.out.print(rs.getDate("i") + ", ");
+                System.out.print(rs.getDouble("j") + ", ");
+                System.out.print(rs.getString("k") + ", ");
+                System.out.print(rs.getString("l") + ", ");
+                System.out.print("[" + rs.wasNull() + "], ");
+                System.out.print(rs.getString("m") + "\n");
+                System.out.print(rs.wasNull() + "\n");
+            }
+            rs.close();
+
+            System.out.println("xxxxxxxxxxxxxx getTables xxxxxxxxxxxxxxxxx");
+            /*
+             * TABLE,VIEW,SYSTEM TABLE,GLOBAL TEMPORARY, ALIAS,SYNONYM
+             */
+            rs = metaData.getTables(null, "TEST1", "person%", new String[]{"TABLE"});
+            System.out.println("TABLE_CAT   TABLE_SCHEM   TABLE_NAME    TABLE_TYPE     REMARKS");
+            while (rs.next()) {
+                System.out.print(rs.getString("TABLE_CAT") + ", ");
+                System.out.print(rs.getString("TABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("TABLE_NAME") + ", ");
+                System.out.print(rs.getString("TABLE_TYPE") + ", ");
+                System.out.println(rs.getString("REMARKS"));
+            }
+            rs.close();
+
+            System.out.println("xxxxxxxxxxxxxx getColumns xxxxxxxxxxxxxxxxx");
+            rs = metaData.getColumns(null, "TEST1", "T_TEST", null);
+            while (rs.next()) {
+                System.out.print(rs.getString("TABLE_CAT") + ", ");
+                System.out.print(rs.getString("TABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("TABLE_NAME") + ", ");
+                System.out.print(rs.getString("COLUMN_NAME") + ", ");
+                System.out.print(rs.getShort("DATA_TYPE") + ", ");
+                System.out.print(rs.getString("TYPE_NAME") + ", ");
+                System.out.print(rs.getInt("COLUMN_SIZE") + ", ");
+                System.out.print(rs.getInt("BUFFER_LENGTH") + ", ");
+                System.out.print(rs.getInt("NUM_PREC_RADIX") + ", ");
+                System.out.print(rs.getInt("NULLABLE") + ", ");
+                System.out.print(rs.getString("COLUMN_DEF") + ", ");
+                System.out.print(rs.getInt("SQL_DATA_TYPE") + ", ");
+                System.out.print(rs.getInt("SQL_DATETIME_SUB") + ", ");
+                System.out.print(rs.getInt("CHAR_OCTET_LENGTH") + ", ");
+                System.out.print(rs.getInt("ORDINAL_POSITION") + ", ");
+                System.out.print(rs.getString("IS_NULLABLE") + ", ");
+                System.out.println(rs.getString("REMARKS"));
+            }
+            rs.close();
+
+            System.out.println("xxxxxxxxxxxxx getIndexInfo xxxxxxxxxxxxxxxxxx");
+            rs = metaData.getIndexInfo(null, "TEST1", "person", false, true);
+            while (rs.next()) {
+                System.out.print(rs.getString("TABLE_CAT") + ", ");
+                System.out.print(rs.getString("TABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("TABLE_NAME") + ", ");
+                System.out.print(rs.getString("INDEX_NAME") + ", ");
+                System.out.print(rs.getShort("TYPE") + ", ");
+                System.out.print(rs.getInt("ORDINAL_POSITION") + ", ");
+                System.out.print(rs.getBoolean("NON_UNIQUE") + ", ");
+                System.out.print(rs.getString("INDEX_QUALIFIER") + ", ");
+                System.out.print(rs.getString("COLUMN_NAME") + ", ");
+                System.out.print(rs.getString("ASC_OR_DESC") + ", ");
+                System.out.print(rs.getInt("CARDINALITY") + ", ");
+                System.out.print(rs.getInt("PAGES") + ", ");
+                System.out.println(rs.getString("FILTER_CONDITION"));
+            }
+            rs.close();
+
+
+            System.out.println("@xxxxxxxxxxxxxxx getColumnPrivileges xxxxxxxxxxxxxxxx@");
+            rs = metaData.getColumnPrivileges(null, "TEST1", "person", "%");
+            while (rs.next()) {
+                System.out.print(rs.getString("TABLE_CAT") + ", ");
+                System.out.print(rs.getString("TABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("TABLE_NAME") + ", ");
+                System.out.print(rs.getString("COLUMN_NAME") + ", ");
+                System.out.print(rs.getString("GRANTOR") + ", ");
+                System.out.print(rs.getString("GRANTEE") + ", ");
+                System.out.print(rs.getString("PRIVILEGE") + ", ");
+                System.out.println(rs.getString("IS_GRANTABLE"));
+            }
+            System.out.println("@xxxxxxxxxxxxxxx getTablePrivileges xxxxxxxxxxxxxxxx@");
+            metaData.getTablePrivileges(null, "TEST1", "person");
+            while (rs.next()) {
+                System.out.print(rs.getString("TABLE_CAT") + ", ");
+                System.out.print(rs.getString("TABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("TABLE_NAME") + ", ");
+                System.out.print(rs.getString("GRANTOR") + ", ");
+                System.out.print(rs.getString("GRANTEE") + ", ");
+                System.out.print(rs.getString("PRIVILEGE") + ", ");
+                System.out.println(rs.getString("IS_GRANTABLE"));
+            }
+
+            System.out.println("xxxxxxxxxxxxx getProcedures xxxxxxxxxxxxxxxxxx");
+            rs = metaData.getProcedures(null, "TEST1", "TEST%");
+            while (rs.next()) {
+                System.out.print(rs.getString("PROCEDURE_CAT") + ", ");
+                System.out.print(rs.getString("PROCEDURE_SCHEM") + ", ");
+                System.out.print(rs.getString("PROCEDURE_NAME") + ", ");
+                System.out.print(rs.getString("PROCEDURE_TYPE") + ", ");
+                System.out.println(rs.getString("REMARKS"));
+            }
+            rs.close();
+
+            System.out.println("xxxxxxxxxxxxx SQL 存储过程 xxxxxxxxxxxxxxxxxx");
+
+            System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+            rs = metaData.getCatalogs();
+            while (rs.next()) {
+                System.out.println(rs.getString(1));
+            }
+
+            System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+            rs = metaData.getSchemas();
+            while (rs.next()) {
+                System.out.println(rs.getString(1));
+            }
+
+            System.out.println("@xxxxxxxxxxxxxxx getTypeInfo xxxxxxxxxxxxxxxx@");
+            rs = metaData.getTypeInfo();
+            ResultSetMetaData rsm = rs.getMetaData();
+            while (rs.next()) {
+                System.out.print(rs.getString("TYPE_NAME") + ", ");
+                System.out.print(rs.getShort("DATA_TYPE") + ", ");
+                System.out.print(rs.getInt("PRECISION") + ", ");
+                System.out.print(rs.getString("LITERAL_PREFIX") + ", ");
+                System.out.print(rs.getString("LITERAL_SUFFIX") + ", ");
+                System.out.print(rs.getString("CREATE_PARAMS") + ", ");
+                System.out.print(rs.getShort("NULLABLE") + ", ");
+                System.out.print(rs.getBoolean("CASE_SENSITIVE") + ", ");
+                System.out.print(rs.getShort("SEARCHABLE") + ", ");
+                System.out.print(rs.getBoolean("UNSIGNED_ATTRIBUTE") + ", ");
+                System.out.print(rs.getBoolean("FIXED_PREC_SCALE") + ", ");
+                System.out.print(rs.getBoolean("AUTO_INCREMENT") + ", ");
+                System.out.print(rs.getString("LOCAL_TYPE_NAME") + ", ");
+                System.out.print(rs.getShort("MINIMUM_SCALE") + ", ");
+                System.out.print(rs.getShort("MAXIMUM_SCALE") + ", ");
+                System.out.print(rs.getInt("SQL_DATA_TYPE") + ", ");
+                System.out.print(rs.getInt("SQL_DATETIME_SUB") + ", ");
+                System.out.println(rs.getInt("NUM_PREC_RADIX"));
+            }
+
+            System.out.println("@xxxxxxxxxxxxxxx getUDTs xxxxxxxxxxxxxxxx@");
+            rs = metaData.getUDTs(null, "TEST1", "%", null);
+            rsm = rs.getMetaData();
+            while (rs.next()) {
+                System.out.print(rs.getString("TYPE_CAT") + ", ");
+                System.out.print(rs.getString("TYPE_SCHEM") + ", ");
+                System.out.print(rs.getString("TYPE_NAME") + ", ");
+                System.out.print(rs.getString("CLASS_NAME") + ", ");
+                System.out.print(rs.getString("DATA_TYPE") + ", ");
+                //               System.out.print(rs.getShort("BASE_TYPE") + ", ");
+                System.out.println(rs.getString("REMARKS"));
+            }
+
+            System.out.println("xxxxxxxxxxxxx 检索表中外键列引用的主键列的说明 xxxxxxxxxxxxxxxxxx");
+            rs = metaData.getImportedKeys(null, "TEST1", "person");
+            while (rs.next()) {
+                System.out.print(rs.getString("PKTABLE_CAT") + ", ");
+                System.out.print(rs.getString("PKTABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("PKTABLE_NAME") + ", ");
+                System.out.println(rs.getString("PKCOLUMN_NAME") + ", ");
+                System.out.print(rs.getString("FKTABLE_CAT") + ", ");
+                System.out.print(rs.getString("FKTABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("FKTABLE_NAME") + ", ");
+                System.out.print(rs.getString("FKCOLUMN_NAME") + ", ");
+                System.out.println(rs.getShort("KEY_SEQ") + ", ");
+                System.out.print(rs.getShort("UPDATE_RULE") + ", ");
+                System.out.print(rs.getShort("DELETE_RULE") + ", ");
+                System.out.print(rs.getString("FK_NAME") + ", ");
+                System.out.print(rs.getString("PK_NAME") + ", ");
+                System.out.println(rs.getShort("DEFERRABILITY") + "\n");
+            }
+            rs.close();
+
+            System.out.println("xxxxxxxxxxxxx 检索引用给定表的主键列的外键列的说明 xxxxxxxxxxxxxxxxxx");
+            rs = metaData.getExportedKeys(null, "TEST1", "person");
+            while (rs.next()) {
+                System.out.print(rs.getString("PKTABLE_CAT") + ", ");
+                System.out.print(rs.getString("PKTABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("PKTABLE_NAME") + ", ");
+                System.out.println(rs.getString("PKCOLUMN_NAME") + ", ");
+                System.out.print(rs.getString("FKTABLE_CAT") + ", ");
+                System.out.print(rs.getString("FKTABLE_SCHEM") + ", ");
+                System.out.print(rs.getString("FKTABLE_NAME") + ", ");
+                System.out.print(rs.getString("FKCOLUMN_NAME") + ", ");
+                System.out.println(rs.getShort("KEY_SEQ") + ", ");
+                System.out.print(rs.getShort("UPDATE_RULE") + ", ");
+                System.out.print(rs.getShort("DELETE_RULE") + ", ");
+                System.out.print(rs.getString("FK_NAME") + ", ");
+                System.out.print(rs.getString("PK_NAME") + ", ");
+                System.out.println(rs.getShort("DEFERRABILITY") + "\n");
+            }
+            rs.close();
+        } catch (SQLException e) {
+            System.out.println("");
+            SQLException ex = e;
+            while (ex != null) {
+                System.out.println("SQL State : " + ex.getSQLState());
+                System.out.println("Error Code : " + ex.getErrorCode());
+                System.out.println("Message : " + ex.getMessage());
+                ex = ex.getNextException();
+            }
+        } finally {
+            try {
+                if (call != null) {
+                    call.close();
+                }
+                if (rs != null) {
+                    rs.close();
+                }
+                if (statement != null) {
+                    statement.close();
+                }
+
+                if (connection != null) {
+                    SQLWarning warning = connection.getWarnings();
+                    int i = 1;
+                    while (warning != null) {
+                        System.out.println(String.format(
+                                "%4d,%6s,%6d,%s",
+                                i, warning.getSQLState(), warning.getErrorCode(), warning.getMessage()));
+                        warning = warning.getNextWarning();
+                    }
+                    connection.close();
+                }
+            } catch (SQLException e) {
+            }
+        }
+    }
+}

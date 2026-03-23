@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: module-mcp-security
+
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${datasource.url:jdbc:mysql://localhost:3306/metadata_manage?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${datasource.username:root}
+    password: ${datasource.password:}
+    hikari:
+      pool-name: MCP-Security-DS
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 600000
+      connection-timeout: 30000
+      max-lifetime: 1800000
+
+  # 缓存配置
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=10m
+
+  # Jackson 配置
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.hxf.mcp.security.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# MCP 安全配置
+mcp:
+  security:
+    jwt-secret: ${JWT_SECRET:your-secret-key-change-in-production-use-long-random-string}
+    jwt-expiration: 604800000  # 7天（毫秒）
+    api-key-prefix: mcp_
+    rate-limit-enabled: true
+    default-qps-limit: 100
+    default-daily-limit: 10000
+    audit-enabled: true
+    whitelist-paths:
+      - /actuator/**
+      - /swagger-ui/**
+      - /v3/api-docs/**
+      - /swagger-resources/**
+
+# 日志配置
+logging:
+  level:
+    com.hxf.mcp.security: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web.reactive: DEBUG
+
+# Swagger/OpenAPI 配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  show-actuator: true

@@ -1,0 +1,9 @@
+com.hxf.lib.db.dialect.oracle.OracleDMLDialect
+com.hxf.lib.db.dialect.mysql.MySQLDMLDialect
+com.hxf.lib.db.dialect.sqlserver.SQLServerDMLDialect
+com.hxf.lib.db.dialect.sybase.SybaseDMLDialect
+com.hxf.lib.db.dialect.teradata.TeradataDMLDialect
+com.hxf.lib.db.dialect.gbase.GBaseDMLDialect
+com.hxf.lib.db.dialect.gauss.GaussDMLDialect
+com.hxf.lib.db.dialect.hbase.HBaseDMLDialect
+com.hxf.lib.db.dialect.dm.DMDMLDialect

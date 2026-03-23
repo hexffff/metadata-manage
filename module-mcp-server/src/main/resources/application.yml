@@ -1,0 +1,53 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: metadata-mcp-server
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: metadata-mcp-server
+        type: SYNC
+        protocol: STREAMABLE  
+        streamable-http:      
+          mcp-endpoint: /mcp  
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+# Connection
+# 本地开发配置
+datasource:
+  url: jdbc:mysql://localhost:3306/test1
+  username: root
+  password: your_password
+  driver-class-name: com.mysql.cj.jdbc.Driver
+  pool:
+    maximum-pool-size: 20
+    minimum-idle: 5
+    idle-timeout: 300000
+    connection-timeout: 20000
+    max-lifetime: 1800000
+
+# CloudBase MySQL 配置 (部署时使用环境变量覆盖)
+# datasource:
+#   url: ${DB_URL:jdbc:mysql://localhost:3306/cloud-base-8gfnn6z3a3cf0874}
+#   username: ${DB_USERNAME:root}
+#   password: ${DB_PASSWORD:your_password}
+#   driver-class-name: com.mysql.cj.jdbc.Driver
+#   pool:
+#     maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+#     minimum-idle: ${DB_POOL_MIN_IDLE:5}
+#     idle-timeout: 300000
+#     connection-timeout: 20000
+#     max-lifetime: 1800000
+
+logging:
+  level:
+    com.hxf.mcp: DEBUG
+    org.springframework.ai.mcp: DEBUG
+    org.springframework.ai: DEBUG
+    org.springframework.boot.autoconfigure: INFO
