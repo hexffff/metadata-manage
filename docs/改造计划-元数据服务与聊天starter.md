@@ -131,7 +131,20 @@
 - 若只是 demo：拆成多个 JS 模块
 - 若长期维护：迁移到独立前端工程（Vue/React）
 
-**状态**：❌ 待完成
+**状态**：✅ 已完成（按 demo 方式拆分）
+
+**实施详情**：
+- 创建 `static/js/` 目录
+- 将 `index.html` 中的单体 JS 代码拆分成以下模块：
+  - `js/api.js` - API 请求封装、Toast 提示、Modal 通用函数
+  - `js/app.js` - Tab 切换、统计刷新、通用下拉框加载
+  - `js/datasource.js` - 数据源管理（列表、新增、测试、删除）
+  - `js/metadata.js` - 元数据浏览（数据源/Schema 选择、表列表、表详情）
+  - `js/collection.js` - 元数据采集（开始采集、采集历史）
+  - `js/sql.js` - SQL 生成器（表选择、字段选择、SQL 生成、复制/格式化）
+  - `js/chat.js` - AI 对话（会话列表、新建对话、加载消息、发送消息）
+  - `js/monitor.js` - 系统监控（统计数据加载）
+- 修改 `index.html`，移除内联 JS，改为按顺序引入外部 JS 文件
 
 ---
 
@@ -176,7 +189,7 @@
 | 6 | 修复线程安全问题 | ✅ 已完成 | ContextInjectionAdvisor 相关类已不存在 |
 | 7 | 数据源repository层 | ✅ 已完成 | 创建了 DatasourceRepository 接口和实现类，修改了 DatasourceServiceImpl |
 | 8 | live/snapshot边界 | ✅ 已完成 | 添加 MetadataMode 枚举；修改 MetadataQueryRequest/Service/Api/Controller 支持 mode 参数 |
-| 9 | 拆分前端页面 | ⏸️ 待处理 | 中优先级 |
+| 9 | 拆分前端页面 | ✅ 已完成 | 按 demo 方式拆分：创建 js/ 目录，拆分成 8 个 JS 模块文件 |
 | 10 | 拆分可选模块 | ✅ 已完成 | RAG抽象接口在starter，实现在业务模块；Metrics/Security通过@ConditionalOnProperty条件加载 |
 
 ---
