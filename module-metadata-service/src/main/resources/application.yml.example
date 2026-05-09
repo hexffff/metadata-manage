@@ -1,0 +1,59 @@
+# 配置文件模板
+# 复制此文件为 application.yml 并填写实际配置
+
+spring:
+  application:
+    name: metadata-manage
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost:3306}/metadata-manage?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+  ai:
+    openai:
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: ${OPENAI_CHAT_TEMPERATURE:0.2}
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            server1:
+              url: ${METADATA_MCP_URL:http://127.0.0.1:8081/mcp}
+
+  sql:
+    init:
+      mode: always
+
+chat:
+  max-message-length: ${CHAT_MAX_MESSAGE_LENGTH:4000}
+  memory-window-size: ${CHAT_MEMORY_WINDOW_SIZE:20}
+  rag-top-k: ${CHAT_RAG_TOP_K:6}
+  rag-candidate-limit: ${CHAT_RAG_CANDIDATE_LIMIT:24}
+  max-context-chars: ${CHAT_MAX_CONTEXT_CHARS:6000}
+  sync-interval-seconds: ${CHAT_SYNC_INTERVAL_SECONDS:90}
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: info

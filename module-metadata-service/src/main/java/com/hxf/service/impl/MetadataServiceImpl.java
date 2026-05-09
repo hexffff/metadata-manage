@@ -1,5 +1,6 @@
 package com.hxf.service.impl;
 
+import com.hxf.api.dto.metadata.MetadataMode;
 import com.hxf.api.dto.metadata.MetadataQueryRequest;
 import com.hxf.api.dto.sql.BaseSqlRequest;
 import com.hxf.api.dto.sql.CreateTableSqlRequest;
@@ -24,6 +25,7 @@ import com.hxf.service.datasource.DatasourceService;
 import com.hxf.service.exception.BadRequestException;
 import com.hxf.service.exception.ErrorCodes;
 import com.hxf.service.exception.ServiceException;
+import com.hxf.service.metadata.LiveMetadataExplorer;
 import com.hxf.service.metadata.MetadataSnapshotStore;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -32,62 +34,94 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 元数据查询服务实现。
+ * <p>
+ * 根据 {@link MetadataMode} 路由到不同的数据源：
+ * <ul>
+ *   <li>{@code SNAPSHOT}（默认）：从 {@link MetadataSnapshotStore} 查询已采集的快照数据</li>
+ *   <li>{@code LIVE}：从 {@link LiveMetadataExplorer} 实时查询数据源</li>
+ * </ul>
+ */
 @Service
 public class MetadataServiceImpl implements MetadataService {
 
     private final DatasourceService datasourceService;
     private final MetadataSnapshotStore metadataSnapshotStore;
+    private final LiveMetadataExplorer liveMetadataExplorer;
 
-    public MetadataServiceImpl(DatasourceService datasourceService, MetadataSnapshotStore metadataSnapshotStore) {
+    public MetadataServiceImpl(DatasourceService datasourceService,
+                              MetadataSnapshotStore metadataSnapshotStore,
+                              LiveMetadataExplorer liveMetadataExplorer) {
         this.datasourceService = datasourceService;
         this.metadataSnapshotStore = metadataSnapshotStore;
+        this.liveMetadataExplorer = liveMetadataExplorer;
     }
 
     @Override
     public Database getMetadata(MetadataQueryRequest request) {
+        MetadataMode mode = request == null ? MetadataMode.SNAPSHOT : request.getMode();
+        if (mode == MetadataMode.LIVE) {
+            return liveMetadataExplorer.getMetadata(request);
+        }
         return metadataSnapshotStore.getMetadata(request);
     }
 
     @Override
-    public List<Schema> getSchemas(String datasourceId) {
+    public List<Schema> getSchemas(String datasourceId, MetadataMode mode) {
+        MetadataMode safeMode = mode == null ? MetadataMode.SNAPSHOT : mode;
+        if (safeMode == MetadataMode.LIVE) {
+            return liveMetadataExplorer.getSchemas(datasourceId);
+        }
         return metadataSnapshotStore.getSchemas(datasourceId);
     }
 
     @Override
     public List<Table> getTables(MetadataQueryRequest request) {
+        MetadataMode mode = request == null ? MetadataMode.SNAPSHOT : request.getMode();
+        if (mode == MetadataMode.LIVE) {
+            return liveMetadataExplorer.getTables(request);
+        }
         return metadataSnapshotStore.getTables(request);
     }
 
     @Override
-    public Table getTable(String datasourceId, String schemaName, String tableName, String include) {
-        if (!StringUtils.hasText(datasourceId)) {
-            throw new BadRequestException("查询已采集元数据必须指定 datasourceId");
-        }
+    public Table getTable(String datasourceId, String schemaName, String tableName, String include, MetadataMode mode) {
         if (!StringUtils.hasText(tableName)) {
             throw new BadRequestException("表名不能为空");
         }
-        return metadataSnapshotStore.getTable(datasourceId, schemaName, tableName);
+        MetadataMode safeMode = mode == null ? MetadataMode.SNAPSHOT : mode;
+        if (safeMode == MetadataMode.LIVE) {
+            return liveMetadataExplorer.getTable(datasourceId, schemaName, tableName, include);
+        }
+        return metadataSnapshotStore.getTable(datasourceId, schemaName, tableName, include);
     }
 
     @Override
-    public List<Column> getColumns(String datasourceId, String schemaName, String tableName) {
-        return getTable(datasourceId, schemaName, tableName, "columns").getColumns();
+    public List<Column> getColumns(String datasourceId, String schemaName, String tableName, MetadataMode mode) {
+        Table table = getTable(datasourceId, schemaName, tableName, "columns", mode);
+        return table.getColumns() == null ? new ArrayList<>() : table.getColumns();
     }
 
     @Override
-    public PrimaryKey getPrimaryKey(String datasourceId, String schemaName, String tableName) {
-        return getTable(datasourceId, schemaName, tableName, "primaryKeys").getPrimaryKey();
+    public PrimaryKey getPrimaryKey(String datasourceId, String schemaName, String tableName, MetadataMode mode) {
+        Table table = getTable(datasourceId, schemaName, tableName, "primaryKeys", mode);
+        return table.getPrimaryKey();
     }
 
     @Override
-    public List<ForeignKey> getForeignKeys(String datasourceId, String schemaName, String tableName) {
-        return new ArrayList<>(getTable(datasourceId, schemaName, tableName, "foreignKeys").getForeignKeys());
+    public List<ForeignKey> getForeignKeys(String datasourceId, String schemaName, String tableName, MetadataMode mode) {
+        Table table = getTable(datasourceId, schemaName, tableName, "foreignKeys", mode);
+        return table.getForeignKeys() == null ? new ArrayList<>() : new ArrayList<>(table.getForeignKeys());
     }
 
     @Override
-    public List<Index> getIndexes(String datasourceId, String schemaName, String tableName) {
-        return new ArrayList<>(getTable(datasourceId, schemaName, tableName, "indexes").getIndices());
+    public List<Index> getIndexes(String datasourceId, String schemaName, String tableName, MetadataMode mode) {
+        Table table = getTable(datasourceId, schemaName, tableName, "indexes", mode);
+        return table.getIndices() == null ? new ArrayList<>() : new ArrayList<>(table.getIndices());
     }
+
+    // ========== SQL 生成方法（不需要 mode 参数） ==========
 
     @Override
     public String generateCreateTableSql(CreateTableSqlRequest request) {
@@ -169,6 +203,8 @@ public class MetadataServiceImpl implements MetadataService {
             throw new ServiceException(ErrorCodes.SQL_GENERATE_FAILED, "生成删除SQL失败", ex);
         }
     }
+
+    // ========== 私有辅助方法 ==========
 
     private <T> T lookupDialect(DatabaseType databaseType, Class<T> dialectClass) {
         if (databaseType == null || DatabaseType.Unknown.equals(databaseType)) {

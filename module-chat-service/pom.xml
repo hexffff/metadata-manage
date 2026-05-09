@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.hxf</groupId>
+        <artifactId>metadata-manage</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>module-chat-service</artifactId>
+    <name>module-chat-service</name>
+    <description>chat service - business layer using ChatService from starter</description>
+
+    <dependencies>
+        <!-- 依赖 module-metadata-api -->
+        <dependency>
+            <groupId>com.hxf</groupId>
+            <artifactId>module-metadata-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 依赖通用 Chat 框架 (module-chat-spring-boot-starter) -->
+        <dependency>
+            <groupId>com.hxf</groupId>
+            <artifactId>module-chat-spring-boot-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Web 支持 (Controller层需要) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- JDBC 支持 (MetadataSnapshotRagRetriever 需要) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- Redis 支持 (会话存储可能需要) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+    </dependencies>
+</project>

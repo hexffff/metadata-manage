@@ -1,0 +1,72 @@
+# ============================================
+# Chat Service 配置示例
+# ============================================
+
+# 基础配置
+chat:
+  # 默认系统提示词
+  default-system: |
+    你是一个专业的AI助手。请用简洁、准确的语言回答用户的问题。
+  
+  # 是否启用流式响应
+  stream-enabled: true
+  
+  # 限流配置
+  rate-limit:
+    enabled: true
+    max-requests-per-window: 60      # 窗口内最大请求数
+    window-size-seconds: 60           # 窗口大小（秒）
+    exceeded-message: "请求过于频繁，请稍后再试"
+  
+  # 重试配置
+  retry:
+    enabled: true
+    max-retries: 3
+    base-delay-ms: 1000
+    backoff-multiplier: 2.0
+    max-delay-ms: 10000
+  
+  # RAG 配置
+  rag:
+    enabled: false
+    default-top-k: 5
+    min-relevance-score: 0.5
+    include-sources: true
+  
+  # 记忆配置
+  memory:
+    type: in-memory    # 可选: in-memory, redis
+    max-messages: 100
+    ttl: 30d
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+  
+  # 安全配置
+  security:
+    enabled: true
+    sensitive-word-filter-enabled: true
+    injection-detection-enabled: true
+    block-on-detection: true
+  
+  # 监控配置
+  monitoring:
+    enabled: true
+    detailed-logging: false
+    request-timeout-ms: 60000
+
+# ============================================
+# Spring AI 配置
+# ============================================
+
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      base-url: https://api.openai.com
+      chat:
+        options:
+          model: gpt-4
+          temperature: 0.7
+          max-tokens: 2000

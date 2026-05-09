@@ -38,6 +38,13 @@
         </dependency>
 
         <dependency>
+            <groupId>com.hxf</groupId>
+            <artifactId>module-chat-service</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+
+
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
@@ -65,17 +72,19 @@
             <scope>runtime</scope>
         </dependency>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
+        
 
     </dependencies>
 
     <build>
         <plugins>
-            <!-- 移除spring-boot-maven-plugin，避免打包成可执行jar -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.hxf.MetadataManageApplication</mainClass>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

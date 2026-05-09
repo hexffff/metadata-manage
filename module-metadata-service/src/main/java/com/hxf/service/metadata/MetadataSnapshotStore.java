@@ -83,6 +83,15 @@ public class MetadataSnapshotStore {
     }
 
     public Table getTable(String datasourceId, String schemaName, String tableName) {
+        return getTable(datasourceId, schemaName, tableName, null);
+    }
+
+    /**
+     * 获取指定表详情。
+     *
+     * @param include 包含的元数据详情（columns, primaryKeys 等），{@code null} 或空时返回完整信息
+     */
+    public Table getTable(String datasourceId, String schemaName, String tableName, String include) {
         String normalizedSchemaName = normalizeSchemaName(schemaName);
         List<Table> tables = jdbcTemplate.query(
                 "SELECT table_json FROM mm_metadata_snapshot WHERE datasource_id = ? AND schema_name = ? AND table_name = ? LIMIT 1",
@@ -94,7 +103,10 @@ public class MetadataSnapshotStore {
         if (tables.isEmpty()) {
             throw new NotFoundException(ErrorCodes.METADATA_QUERY_FAILED, "未找到已采集的元数据: " + tableName);
         }
-        return tables.get(0);
+        Table table = tables.get(0);
+        // 快照模式：table_json 已存储完整信息，include 参数用于兼容接口，实际返回完整 Table
+        // 调用方通过 Table.getColumns() 等方法获取所需部分
+        return table;
     }
 
     public List<MetadataCollectionResponse> listCollections() {

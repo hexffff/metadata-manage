@@ -44,3 +44,21 @@ CREATE TABLE IF NOT EXISTS mm_metadata_snapshot (
     UNIQUE KEY uk_mm_metadata_snapshot_table (datasource_id, schema_name, table_name),
     INDEX idx_mm_metadata_snapshot_query (datasource_id, schema_name, table_name)
 );
+
+CREATE TABLE IF NOT EXISTS mm_chat_session (
+    id VARCHAR(64) PRIMARY KEY,
+    title VARCHAR(255),
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS mm_chat_message (
+    id VARCHAR(64) PRIMARY KEY,
+    session_id VARCHAR(64) NOT NULL,
+    role VARCHAR(32) NOT NULL,
+    content LONGTEXT NOT NULL,
+    references_text TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_mm_chat_message_session_time (session_id, created_at)
+);
+

@@ -124,3 +124,7 @@ build.log
 
 #maven
 .mvn/
+
+# 编译输出
+compile_errors*.txt
+compile_output.txt

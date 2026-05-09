@@ -7,8 +7,12 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootApplication
 @ComponentScan(basePackages = {
     "com.hxf.service",
-    "com.hxf.service.controller",
-    "com.hxf.api"
+    "com.hxf.api",
+    "com.hxf.chat.controller",
+    "com.hxf.chat.service",
+    "com.hxf.chat.store",
+    "com.hxf.chat.rag",
+    "com.hxf.chat.memory"
 })
 public class MetadataManageApplication {
 
